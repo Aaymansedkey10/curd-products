@@ -1,10 +1,6 @@
 import { Fetch } from "@/hooks/Fetch";
 import type { IProduct } from "@/types/Products";
-import {
-  createAsyncThunk,
-  createSlice,
-  type PayloadAction,
-} from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 interface ICategoriesSlice {
   isLoading: boolean;
   categories: string[];
@@ -28,11 +24,9 @@ export const getAllCategories = createAsyncThunk(
       const res = await Fetch.get("/products/category-list");
       return res.data;
     } catch (err: any) {
-      return rejectWithValue(
-        err.message || "failed for fetching get all categories"
-      );
+      return rejectWithValue(err.message || "failed for fetching get all categories");
     }
-  }
+  },
 );
 
 export const getCategoryProducts = createAsyncThunk(
@@ -44,24 +38,22 @@ export const getCategoryProducts = createAsyncThunk(
     } catch (err: any) {
       return rejectWithValue(err.message);
     }
-  }
+  },
 );
 
 export const getProductsByCategory = createAsyncThunk<
   IProduct[],
   string,
   { rejectValue: string }
->(
-  "categoriesSlice/getProductsByCategory",
-  async (category, { rejectWithValue }) => {
-    try {
-      const res = await Fetch.get(`/products/category/${category}`);
-      return res.data;
-    } catch (err: any) {
-      return rejectWithValue(err.message);
-    }
+>("categoriesSlice/getProductsByCategory", async (category, { rejectWithValue }) => {
+  try {
+    const res = await Fetch.get(`/products/category/${category}`);
+    console.log(res.data);
+    return res.data.products;
+  } catch (err: any) {
+    return rejectWithValue(err.message);
   }
-);
+});
 
 export const categoriesSlice = createSlice({
   name: "categoriesSlice",
@@ -72,13 +64,11 @@ export const categoriesSlice = createSlice({
     },
     deleteLocalCategory: (state, action: PayloadAction<string>) => {
       state.categoriesLocal = state.categoriesLocal.filter(
-        (cat) => cat !== action.payload
+        (cat) => cat !== action.payload,
       );
     },
     deleteCategory: (state, action: PayloadAction<string>) => {
-      state.categories = state.categories.filter(
-        (cat) => cat !== action.payload
-      );
+      state.categories = state.categories.filter((cat) => cat !== action.payload);
     },
   },
   extraReducers: (builder) => {
@@ -87,18 +77,14 @@ export const categoriesSlice = createSlice({
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(
-        getAllCategories.fulfilled,
-        (state, action: PayloadAction<string[]>) => {
-          state.isLoading = false;
-          state.categories = action.payload;
-        }
-      )
+      .addCase(getAllCategories.fulfilled, (state, action: PayloadAction<string[]>) => {
+        state.isLoading = false;
+        state.categories = action.payload;
+      })
       .addCase(getAllCategories.rejected, (state, action) => {
         state.isLoading = false;
         state.error =
-          (action.payload as string) ||
-          "something is Error in get all categories";
+          (action.payload as string) || "something is Error in get all categories";
       })
       .addCase(getProductsByCategory.pending, (state) => {
         state.isLoading = true;

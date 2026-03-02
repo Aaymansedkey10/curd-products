@@ -4,7 +4,7 @@ import CardSkeleton from '@/UI/skeletons/CardSkeleton';
 import BreadCrumb from '@/UI/BreadCrumb';
 import ProductCard from '@/UI/cards/ProductCard';
 import { useEffect } from 'react';
-import {  useLocation, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import BackButton from '@/UI/buttons/BackButton';
 import type { IProduct } from '@/types/Products';
 
@@ -24,7 +24,6 @@ const CategoryDetails = () => {
   }, [categoryName, dispatch]);
 
   if (error) return <p className="text-red-500">{error}</p>;
-  const productsByCategory = products?.products || [];
 
   return (
     <div>
@@ -32,7 +31,7 @@ const CategoryDetails = () => {
         <BreadCrumb paths={paths} />
         <h2 className="text-[18px] mt-3 md:mt-0">
           The <span className="font-bold">{categoryName}</span> has{" "}
-          <span className="font-bold">{productsByCategory.length}</span> products.
+          <span className="font-bold">{products.length}</span> products.
         </h2>
       </div>
 
@@ -41,8 +40,8 @@ const CategoryDetails = () => {
           Array.from({ length: 8 }).map((_, index) => (
             <CardSkeleton key={index} />
           ))
-        ) : productsByCategory.length > 0 ? (
-          productsByCategory.map((product: IProduct) => (
+        ) : products.length > 0 ? (
+          products.map((product: IProduct) => (
             <ProductCard key={product.id} product={product} />
           ))
         ) : (
